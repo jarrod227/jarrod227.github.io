@@ -21,6 +21,8 @@ changes. They are preserved by the generator. Static assets are in
 - Resume PDF: converted from `Jiayu Yang resume v3.docx` (v2 with the HD-EMG lead length, flex construction and fabrication status corrected, 2026-11-19). Re-exported 2026-11-21 from the updated docx: public copy drops the
   phone number; wording aligned with the project pages. Update
   `Jiayu Yang resume v3.docx` to match before the next export.
+  Re-exported 2026-12-04 from `Jiayu_Yang_Resume.docx`: Laika entry updated
+  with the USB/ROS 2 work and corrected CAN and bench-test wording.
 - Shared-autonomy project and measured boundaries: the project's public README,
   https://github.com/jarrod227/emg-shared-autonomy-arm (reviewed 2026-11-17).
 - EMG band image: the same repository, `docs/images/band_worn.jpg` (Apache-2.0).

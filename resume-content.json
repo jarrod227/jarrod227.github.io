@@ -56,7 +56,7 @@
     "bullet": true
   },
   {
-    "text": "Robotics & Vision: ROS 2, MoveIt 2, PD joint control, computer vision (OpenCV)",
+    "text": "Robotics & Vision: ROS 2 (ros2_control), MoveIt 2, PD joint control, computer vision (OpenCV)",
     "bullet": true
   },
   {
@@ -92,7 +92,7 @@
     "bullet": false
   },
   {
-    "text": "Laika Quadruped Robot: Motor-Control Firmware",
+    "text": "Laika Quadruped Robot: Motor-Control Firmware and ROS 2 Interface",
     "bullet": false
   },
   {
@@ -100,11 +100,15 @@
     "bullet": false
   },
   {
-    "text": "Brought up four CAN buses to ODrive motor controllers on an STM32H723 (three on-chip FDCAN plus an SPI-attached MCP2518FD), configuring the clock tree and 1 Mbps bit timing to match the ODrive’s 87.5% sample point.",
+    "text": "Configured three on-chip CAN controllers on an STM32H723 and verified them in loopback, then brought up one bus with two ODrive motor controllers at 1 Mbps, matching their 87.5% sample point.",
     "bullet": true
   },
   {
-    "text": "Integrated a 1 kHz PD joint torque controller into the FreeRTOS control loop with bumpless start, an ODrive watchdog feed and a zero-torque dry-run mode, then validated it on a two-joint test leg.",
+    "text": "Integrated a 1 kHz PD joint torque controller into the FreeRTOS control loop with bumpless start, an ODrive watchdog feed and a zero-torque dry-run mode.",
+    "bullet": true
+  },
+  {
+    "text": "Developed a C++ ros2_control plugin that commands the joints from a Jetson over USB, with 100 Hz state feedback and a 100 ms command timeout; tested with small position targets on a two-motor bench rig.",
     "bullet": true
   },
   {

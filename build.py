@@ -53,23 +53,24 @@ projects = [
     {
         'slug': 'laika-firmware', 'number': '02', 'category': 'EMBEDDED × CONTROL',
         'title': 'Making the control loop count.', 'name': 'Laika quadruped firmware',
-        'summary': 'Motor-control firmware for CMU Robotics Club’s quadruped: four CAN buses, a FreeRTOS control loop, and PD torque control tested on a two-joint leg.',
-        'tags': ['STM32H7', 'FreeRTOS', 'CAN FD', 'C/C++'],
+        'summary': 'Motor-control firmware for CMU Robotics Club’s quadruped: a 1 kHz PD torque loop on an STM32, commanded from ROS 2 on a Jetson over USB and tested on a two-motor bench rig.',
+        'tags': ['STM32H7', 'FreeRTOS', 'CAN', 'ROS 2', 'C/C++'],
         'period': 'Oct 2026 — present', 'role': 'Firmware team member · CMU Robotics Club',
-        'status': 'Validated on a two-joint test leg',
+        'status': 'Tested on a two-motor bench rig',
         'repo': 'https://github.com/CMU-Robotics-Club/quads_firmware',
-        'metrics': [('1 kHz', 'PD control loop'), ('4', 'CAN buses'), ('2', 'joints in bench validation')],
+        'metrics': [('1 kHz', 'PD control loop'), ('100 Hz', 'USB command and state link'), ('2', 'motors on the bench rig')],
         'lead': 'Predictable timing, reliable communication, and a controlled first movement.',
-        'overview': 'As a member of CMU Robotics Club’s Laika firmware team, I work on the embedded path between an STM32H723 and ODrive motor controllers. My contribution covers CAN bring-up and integration of the joint torque controller into FreeRTOS, with validation on a two-joint test leg.',
+        'overview': 'As a member of CMU Robotics Club’s Laika firmware team, I work on the path from ROS 2 on a Jetson, through an STM32H723, to the ODrive motor controllers. My contribution covers CAN bring-up, integration of the joint torque controller into FreeRTOS, and the ROS 2 side of the USB link, tested on a two-motor bench rig.',
         'contributions': [
-            ('Four CAN buses', 'Brought up three on-chip FDCAN peripherals and an SPI-attached MCP2518FD. Configured the clock tree and 1 Mbps bit timing to match the ODrive’s 87.5% sample point.'),
+            ('CAN bring-up', 'Configured three on-chip CAN controllers and verified them in loopback, then brought up one bus with two ODrives at 1 Mbps, matching their 87.5% sample point.'),
             ('A 1 kHz joint controller', 'Integrated a PD joint torque controller into the FreeRTOS loop, linking joint feedback to motor torque commands.'),
-            ('Deliberate bring-up behavior', 'Added bumpless start, an ODrive watchdog feed, and a zero-torque dry-run mode, then checked the integrated controller on a two-joint leg.')
+            ('Deliberate bring-up behavior', 'Added bumpless start, an ODrive watchdog feed, and a zero-torque dry-run mode, so the loop could be checked before the motors were armed.'),
+            ('USB link to ROS 2', 'Developed a C++ ros2_control hardware plugin that sends joint targets to the STM32 over USB and reads back joint state at 100 Hz. On the firmware side, connected those targets to the PD loop, added the state report, and added a timeout that disarms the motors after 100 ms without commands. The USB protocol and base layer are a teammate’s work.')
         ],
         'challenge_title': 'Make the first control cycle predictable',
-        'challenge': 'A controller needs more than the right gain values. Communication settings, feedback, startup behavior, and watchdog timing all affect the physical result. I treated bring-up as a system task: establish the CAN links, exercise the zero-torque path, and validate the PD loop on the test leg.',
-        'results': [('Communication', 'Four buses configured for ODrive communication at 1 Mbps.'), ('Control', '1 kHz PD joint torque controller integrated into FreeRTOS.'), ('Bench validation', 'Two-joint test leg; bumpless start, watchdog feed, and dry-run path.')],
-        'limits': 'The validation described here is on a two-joint test leg. It does not establish full-quadruped walking performance. This is a team project; the contributions above describe my firmware work.',
+        'challenge': 'A controller needs more than the right gain values. Communication settings, feedback, startup behavior, and watchdog timing all affect the physical result. I treated bring-up as a system task: establish the CAN link, exercise the zero-torque path, test the PD loop on bare motors, and only then let ROS 2 send small position targets.',
+        'results': [('Communication', 'Three CAN controllers verified in loopback; one bus running with two ODrives at 1 Mbps.'), ('Control', '1 kHz PD joint torque controller integrated into FreeRTOS.'), ('ROS 2 to motor', 'From a Jetson, a 0.05 rad hip target settled within 0.001 rad of the target by the reported joint state. An emergency stop during operation was reported back to ROS 2 as a fault.')],
+        'limits': 'The tests described here used two motors without the leg attached, and small position targets. They do not establish performance on an assembled leg or a walking robot. The USB work is still in review. This is a team project; the contributions above describe my firmware work.',
         'source_label': 'Explore the team firmware repository', 'source': 'https://github.com/CMU-Robotics-Club/quads_firmware',
     },
     {
@@ -165,12 +166,11 @@ def write_visuals():
     board+='<text x="90" y="369" font-size="15">8 × 4 array</text><text x="348" y="369" font-size="15">32 channels</text><text x="540" y="369" font-size="15">Flex PCB</text>'
     (a/'hd-emg.svg').write_text(svg_shell(board,'Conceptual 32-channel electrode interface with an 8 by 4 array and connector'))
     fw='''<text x="40" y="43" font-size="12" letter-spacing="3">MOTOR CONTROL / ARCHITECTURE</text><rect x="270" y="106" width="180" height="142" rx="12" fill="#182f48" stroke="#6ca4cf"/><text x="360" y="150" text-anchor="middle" font-size="24" fill="#eef4fa">STM32H723</text><text x="360" y="180" text-anchor="middle" font-size="14">FreeRTOS · PD control</text><text x="360" y="214" text-anchor="middle" fill="#73e0cc" font-size="26">1 kHz</text>'''
-    for i,(x,y) in enumerate([(50,102),(50,224),(527,102),(527,224)]):
-        xx = x+143 if x==50 else x
-        sx=270 if x==50 else 450
-        fw+=f'<path d="M{sx} 177H{(sx+xx)/2}V{y+30}H{xx}" fill="none" stroke="#4fcdb9" stroke-width="2"/><rect x="{x}" y="{y}" width="143" height="60" rx="7" fill="#0d1b2b" stroke="#3a5971"/><text x="{x+71}" y="{y+25}" text-anchor="middle" font-size="14">CAN {i+1}</text><text x="{x+71}" y="{y+45}" text-anchor="middle" font-size="12" fill="#849bad">ODrive</text>'
-    fw+='<path d="M360 248V316" stroke="#5b7e9a" stroke-width="2"/><rect x="229" y="316" width="262" height="50" rx="25" fill="#133e3e" stroke="#4b958b"/><text x="360" y="347" font-size="16" text-anchor="middle" fill="#a5e6d9">Two-joint bench validation</text>'
-    (a/'laika.svg').write_text(svg_shell(fw,'High-level control architecture: STM32H723 FreeRTOS PD control with four CAN buses to ODrive controllers'))
+    fw+='<path d="M193 177H270" fill="none" stroke="#4fcdb9" stroke-width="2"/><text x="231" y="166" text-anchor="middle" font-size="13">USB</text><rect x="50" y="147" width="143" height="60" rx="7" fill="#0d1b2b" stroke="#3a5971"/><text x="121" y="172" text-anchor="middle" font-size="14">Jetson</text><text x="121" y="192" text-anchor="middle" font-size="12" fill="#849bad">ROS 2</text><text x="472" y="166" text-anchor="middle" font-size="13">CAN</text>'
+    for y,joint in [(102,'Knee motor'),(224,'Hip motor')]:
+        fw+=f'<path d="M450 177H495V{y+30}H527" fill="none" stroke="#4fcdb9" stroke-width="2"/><rect x="527" y="{y}" width="143" height="60" rx="7" fill="#0d1b2b" stroke="#3a5971"/><text x="598" y="{y+25}" text-anchor="middle" font-size="14">ODrive</text><text x="598" y="{y+45}" text-anchor="middle" font-size="12" fill="#849bad">{joint}</text>'
+    fw+='<path d="M360 248V316" stroke="#5b7e9a" stroke-width="2"/><rect x="229" y="316" width="262" height="50" rx="25" fill="#133e3e" stroke="#4b958b"/><text x="360" y="347" font-size="16" text-anchor="middle" fill="#a5e6d9">Two-motor bench test</text>'
+    (a/'laika.svg').write_text(svg_shell(fw,'High-level control architecture: ROS 2 on a Jetson, USB to an STM32H723 running FreeRTOS PD control, and one CAN bus to two ODrive controllers'))
     cursor='''<text x="40" y="43" font-size="12" letter-spacing="3">EOG + IMU / INTERACTION CONCEPT</text><rect x="292" y="86" width="350" height="236" rx="12" fill="#101d2c" stroke="#567b97"/><rect x="310" y="103" width="314" height="200" rx="5" fill="#16283b"/><path d="M455 164L455 235L475 218L491 249L509 240L493 210H520Z" fill="#73e0cc" stroke="#c4fff5" stroke-width="2"/><path d="M421 191H363" stroke="#70bfb5" stroke-dasharray="5 6"/><circle cx="351" cy="191" r="8" fill="none" stroke="#70bfb5"/><path d="M467 322V350M416 350H518" stroke="#567b97" stroke-width="5"/><text x="69" y="113" font-size="14" fill="#90a6b8">EYE EVENTS</text><path d="M58 150H93L105 119L119 181L134 150H239" fill="none" stroke="#73e0cc" stroke-width="3"/><text x="69" y="223" font-size="14" fill="#90a6b8">HEAD MOTION</text><path d="M58 260C95 260 88 230 122 230S158 288 189 268S211 254 239 254" fill="none" stroke="#7ba7ee" stroke-width="3"/><text x="40" y="391" font-size="14" fill="#91a9bc">Move with your head. Click with your eyes.</text>'''
     (a/'cursor.svg').write_text(svg_shell(cursor,'Conceptual illustration of eye events and head motion controlling a computer cursor; waveforms are illustrative'))
     brain='''<text x="40" y="43" font-size="12" letter-spacing="3">NEURAL DECODING / PIPELINE</text>'''
@@ -198,7 +198,7 @@ def tags(p):
 def visual(p, extra=''):
     if p['slug']=='shared-autonomy':
         return f'<div class="project-visual emg-photo {extra}"><img src="/assets/emg-band.jpg" alt="The project’s three-channel EMG band worn on a forearm" width="700" height="610" loading="lazy"><span class="visual-caption">THE WEARABLE INTERFACE · REAL HARDWARE</span></div>'
-    photos={'laika-firmware':('laika-rig.webp','Two-joint Laika test leg with ODrive motors on the bench rig'),
+    photos={'laika-firmware':('laika-rig.webp','Two Laika joint motors mounted on the bench rig, without the leg attached'),
             'eog-cursor':('eog-worn.webp','Wearing the cursor prototype: head-mounted sensor box and EOG electrodes on the face')}
     if p['slug'] in photos:
         f,alt=photos[p['slug']]
@@ -260,7 +260,7 @@ def resume():
         'Carnegie Mellon University | Pittsburgh, PA, USA',
         'Rutgers University | New Brunswick, NJ, USA',
         'Neuromuscular Recording Hardware',
-        'Laika Quadruped Robot: Motor-Control Firmware',
+        'Laika Quadruped Robot: Motor-Control Firmware and ROS 2 Interface',
         'Biosignal-Driven Shared-Autonomy Assistive Manipulation',
         'Head- and Eye-Controlled Cursor via Electrooculography (EOG) and IMU',
         'Brain-to-Text Speech Decoding for Brain-Computer Interfaces',
