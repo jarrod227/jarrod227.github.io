@@ -72,6 +72,7 @@ projects = [
         'results': [('Communication', 'Three CAN controllers verified in loopback; one bus running with two ODrives at 1 Mbps.'), ('Control', '1 kHz PD joint torque controller integrated into FreeRTOS.'), ('ROS 2 to motor', 'From a Jetson, a 0.05 rad hip target settled within 0.001 rad of the target by the reported joint state. An emergency stop during operation was reported back to ROS 2 as a fault.')],
         'limits': 'The tests described here used two motors without the leg attached, and small position targets. They do not establish performance on an assembled leg or a walking robot. The USB work is still in review. This is a team project; the contributions above describe my firmware work.',
         'source_label': 'Explore the team firmware repository', 'source': 'https://github.com/CMU-Robotics-Club/quads_firmware',
+        'source2_label': 'Explore the team ROS 2 repository', 'source2': 'https://github.com/CMU-Robotics-Club/Laika-Software',
     },
     {
         'slug': 'hd-emg', 'number': '03', 'category': 'NEURAL INTERFACES × HARDWARE',
@@ -231,7 +232,7 @@ def home():
 
 def resume_rich_text(text):
     # Link the visible URLs, email addresses, and GitHub owner/repository labels.
-    pattern = re.compile(r'https?://[^\s|<>]+|(?:www\.)?(?:github\.com|linkedin\.com)/[^\s|<>]+|[\w.%+-]+@[\w.-]+\.[A-Za-z]{2,}|(?<=GitHub: )[\w.-]+/[\w.-]+')
+    pattern = re.compile(r'https?://[^\s|<>]+|(?:www\.)?(?:github\.com|linkedin\.com)/[^\s|<>]+|[\w.%+-]+@[\w.-]+\.[A-Za-z]{2,}|(?<=GitHub: )[\w.-]+/[\w.-]+|(?<=quads_firmware, )Laika-Software')
     parts = []
     cursor = 0
     for match in pattern.finditer(text):
@@ -243,6 +244,8 @@ def resume_rich_text(text):
             url = label
         elif label.startswith(('github.com/', 'linkedin.com/', 'www.')):
             url = 'https://' + label
+        elif label == 'Laika-Software':
+            url = 'https://github.com/CMU-Robotics-Club/Laika-Software'
         else:
             url = 'https://github.com/' + label
         attrs = ' target="_blank" rel="noopener noreferrer"'
@@ -297,7 +300,9 @@ def detail(p,idx):
         html+=f'<article><span class="contribution-number">0{i+1}</span><div><h3>{title}</h3><p>{body}</p></div></article>'
     html+=f'</div></section><section id="challenge"><p class="eyebrow">ENGINEERING CHALLENGE</p><h2>{p["challenge_title"]}</h2><p>{p["challenge"]}</p></section><section id="results"><p class="eyebrow">RESULTS & SCOPE</p><h2>What the work shows</h2><div class="result-list">'
     for label,result in p['results']: html+=f'<div><h3>{label}</h3><p>{result}</p></div>'
-    html+=f'</div><h3 class="limits-title">Current boundaries</h3><p>{p["limits"]}</p>{ext(p["source"],p["source_label"])}</section>'
+    html+=f'</div><h3 class="limits-title">Current boundaries</h3><p>{p["limits"]}</p>{ext(p["source"],p["source_label"])}'
+    if p.get('source2'): html+='<br>'+ext(p['source2'],p['source2_label'])
+    html+='</section>'
     if p.get('hardware'):
         f,alt,cap=p['hardware']
         html+=f'''<section class="video-section hardware-section"><p class="eyebrow">THE HARDWARE</p><h2>Inside the prototype</h2><figure class="hardware-figure"><img src="/assets/{f}" alt="{escape(alt)}" width="1000" height="750" loading="lazy"><figcaption>{escape(cap)}</figcaption></figure></section>'''
